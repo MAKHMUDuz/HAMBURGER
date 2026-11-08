@@ -2,7 +2,88 @@
 
 ![Animasyon](https://github.com/MAKHMUDuz/HAMBURGER/raw/main/Animation.gif)
 
-Bu, Next.js, TypeScript ve Prisma ile oluşturulmuş, çevrimiçi bir burger sipariş sistemi için tam donanımlı bir web uygulamasıdır. Müşterilerin menüyü taraması, burgerlerini özelleştirmesi ve sipariş vermesi için sorunsuz bir deneyim sunar. Ayrıca ürünleri, siparişleri ve kampanyaları yönetmek için kapsamlı bir yönetici paneli içerir.
+Bu, **Next.js, TypeScript ve Prisma** ile oluşturulmuş, çevrimiçi bir burger sipariş sistemi için tam donanımlı bir web uygulamasıdır. Müşterilerin menüyü taraması, burgerlerini özelleştirmesi ve sipariş vermesi için sorunsuz bir deneyim sunar. Ayrıca ürünleri, siparişleri ve kampanyaları yönetmek için kapsamlı bir yönetici paneli içerir.
+
+## 🚀 Teknoloji Yığını
+
+| Katman | Teknoloji | Sürüm |
+|---|---|---|
+| Framework | [Next.js](https://nextjs.org/) | 16 |
+| Dil | [TypeScript](https://www.typescriptlang.org/) | 5 |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) | 4 |
+| UI Bileşenleri | [Headless UI](https://headlessui.com/), [Heroicons](https://heroicons.com/) | 2.x |
+| Animasyon | [Framer Motion](https://www.framer.com/motion/), [GSAP](https://gsap.com/) | 12.x / 3.x |
+| 3D | [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) + [drei](https://drei.pmnd.rs/) | 9.x / 10.x |
+| ORM | [Prisma](https://www.prisma.io/) | 7 |
+| HTTP İstemcisi | [Axios](https://axios-http.com/) | 1.x |
+| Veritabanı | PostgreSQL | — |
+
+## 📦 Kurulum
+
+### 1. Depoyu klonlayın
+
+```bash
+git clone https://github.com/MAKHMUDuz/HAMBURGER.git
+cd HAMBURGER
+```
+
+### 2. Bağımlılıkları yükleyin
+
+```bash
+pnpm install
+# veya
+npm install
+```
+
+### 3. Ortam değişkenlerini ayarlayın
+
+Proje kökünde `.env` dosyası oluşturun:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/hamburger_db"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+### 4. Veritabanını hazırlayın
+
+Proje kökünde `schema.sql` dosyası bulunmaktadır. PostgreSQL veritabanınızda şu komutu çalıştırın:
+
+```bash
+psql -U user -d hamburger_db -f schema.sql
+```
+
+İsterseniz Prisma ile de yönetebilirsiniz:
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+### 5. Geliştirme sunucusunu başlatın
+
+```bash
+pnpm dev
+# veya
+npm run dev
+```
+
+Uygulama `http://localhost:3000` adresinde çalışır.
+
+### 6. Production build
+
+```bash
+pnpm build
+pnpm start
+```
+
+## 🗄️ Veritabanı Şeması
+
+`schema.sql` dosyasında iki ana tablo tanımlanmıştır:
+
+- **`orders`** — Sipariş başlıkları (müşteri adı, telefon, adres, toplam, ödeme yöntemi, durum, oluşturma tarihi)
+- **`order_items`** — Sipariş kalemleri (ürün adı, miktar, fiyat, ekstralar JSONB, kalem toplamı)
+
+Dizinler: `orders(phone)`, `orders(status)` üzerinde sorguları hızlandırır.
 
 ## ✨ Özellikler
 
@@ -23,83 +104,61 @@ Bu, Next.js, TypeScript ve Prisma ile oluşturulmuş, çevrimiçi bir burger sip
 *   **Kampanya Yönetimi:** Promosyon kampanyaları oluşturun ve yönetin.
 *   **Kullanıcı Yönetimi:** Yönetici kullanıcıları yönetin.
 
-## API Uç Noktaları
+## 🔌 API Uç Noktaları
 
-*   `POST /api/admin/login`: Yönetici girişi.
-    *   **Body**: `{ "username": "...", "password": "..." }`
-    *   **Response**: `{ "success": true }`
-*   `POST /api/auth/login`: Müşteri girişi.
-    *   **Body**: `{ "username": "...", "password": "..." }`
-    *   **Response**: `{ "success": true }`
-*   `GET /api/campaigns`: Tüm kampanyaları alır. (Yönetici yetkisi gerektirir)
-*   `POST /api/campaigns`: Yeni bir kampanya oluşturur veya mevcut bir kampanyayı günceller. (Yönetici yetkisi gerektirir)
-    *   **Body**: `Campaign` nesnesi
-*   `POST /api/campaigns/verify`: Bir kupon kodunu doğrular.
-    *   **Body**: `{ "code": "...", "cartTotal": ... }`
-*   `GET /api/orders`: Tüm siparişleri alır. (Şu an için sahte veri kullanılıyor)
-*   `POST /api/orders`: Yeni bir sipariş oluşturur.
-    *   **Body**: `{ "name": "...", "phone": "...", "fullAddress": "...", "note": "...", "items": [...], "total": ..., "paymentMethod": "..." }`
-*   `GET /api/products`: Tüm ürünleri alır.
-*   `PUT /api/products`: Tüm ürünleri günceller. (Yönetici yetkisi gerektirir)
-    *   **Body**: `Product[]` nesne dizisi
+| Yöntem | Yol | Açıklama | Yetki |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Müşteri girişi | Herkes |
+| `POST` | `/api/admin/login` | Yönetici girişi | Herkes |
+| `GET` | `/api/products` | Tüm ürünleri listeler | Herkes |
+| `PUT` | `/api/products` | Tüm ürünleri günceller | Yönetici |
+| `GET` | `/api/orders` | Tüm siparişleri listeler | Yönetici |
+| `POST` | `/api/orders` | Yeni sipariş oluşturur | Herkes |
+| `GET` | `/api/campaigns` | Tüm kampanyaları listeler | Yönetici |
+| `POST` | `/api/campaigns` | Kampanya oluşturur/günceller | Yönetici |
+| `POST` | `/api/campaigns/verify` | Kupon kodunu doğrular | Herkes |
 
-## 🚀 Kullanılan Teknolojiler
+### Örnek istek — Yeni sipariş
 
-*   **Framework:** [Next.js](https://nextjs.org/)
-*   **Dil:** [TypeScript](https://www.typescriptlang.org/)
-*   **ORM:** [Prisma](https://www.prisma.io/)
-*   **Stil:** [Tailwind CSS](https://tailwindcss.com/)
-*   **UI Bileşenleri:** [Headless UI](https://headlessui.dev/)
-*   **3D Render:** [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/getting-started/introduction), [Drei](https://github.com/pmndrs/drei)
-*   **Animasyon:** [Framer Motion](https://www.framer.com/motion/), [GSAP](https://greensock.com/gsap/)
-*   **Linting:** [ESLint](https://eslint.org/)
+```http
+POST /api/orders
+Content-Type: application/json
 
-## 📦 Başlarken
-
-### Ön Koşullar
-
-*   Node.js (v20 veya üstü)
-*   npm / yarn / pnpm
-
-### Kurulum
-
-1.  Depoyu klonlayın:
-    ```bash
-    git clone https://github.com/MAKHMUDuz/HAMBURGER.git
-    ```
-2.  Proje dizinine gidin:
-    ```bash
-    cd HAMBURGER
-    ```
-3.  Bağımlılıkları yükleyin:
-    ```bash
-    npm install
-    ```
-4.  Veritabanını kurun:
-    ```bash
-    npx prisma db push
-    ```
-5.  Geliştirme sunucusunu başlatın:
-    ```bash
-    npm run dev
-    ```
-    Sonucu görmek için tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açın.
-
-## 📁 Proje Yapısı
-
-```
-/
-├── app/                  # Next.js Uygulama Yönlendiricisi
-│   ├── api/              # API rotaları
-│   ├── components/       # React bileşenleri
-│   ├── admin/            # Yönetici paneli sayfaları
-│   └── ...
-├── prisma/               # Prisma şeması ve veritabanı dosyaları
-│   └── schema.prisma     # Veritabanı şeması
-├── public/               # Statik varlıklar
-└── lib/                  # Yardımcı fonksiyonlar ve araçlar
+{
+  "name": "Ahmet Yılmaz",
+  "phone": "+90 555 123 45 67",
+  "fullAddress": "İstanbul, Kadıköy, Moda Cad. No:12",
+  "note": "Extra salatı az olsun",
+  "items": [
+    { "product_id": "b1", "product_name": "Classic Burger", "quantity": 2, "price": 120.00, "extras": ["peynir"], "total_price": 240.00 }
+  ],
+  "total": 240.00,
+  "paymentMethod": "cod"
+}
 ```
 
-## Veritabanı Şeması
+### Örnek yanıt
 
-Veritabanı şemasını [prisma/schema.prisma](prisma/schema.prisma) dosyasında bulabilirsiniz.
+```json
+{ "success": true }
+```
+
+## 👨‍💻 Geliştirici Notları
+
+- `app/` klasörü Next.js App Router yapısını içerir.
+- `lib/` klasörü veritabanı ve yardımcı işlevleri barındırır.
+- `middleware.ts` yetkilendirme ve rota koruması için kullanılır.
+- `prisma/` klasörü Prisma şema ve geçiş dosyalarını içerir.
+- ESLint (Flat Config) ile kod kalitesi kontrol edilir (`pnpm lint`).
+
+## 🤝 Katkıda Bulunma
+
+Katkılarınızı bekleriz! Bir hata bulduysanız veya yeni bir özellik öneriniz varsa lütfen bir **Issue** açın veya **Pull Request** gönderin.
+
+## 📄 Lisans
+
+Bu proje özel bir projedir. İzin verilmeden dağıtılmaz.
+
+---
+
+Geliştiren: **Mahmudjon Murodov** · [github.com/MAKHMUDuz](https://github.com/MAKHMUDuz)
